@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="theme-color" content="#c84b31" id="metaThemeColor" />
+  <meta name="description" content="VeilChat — Safe, anonymous, end-to-end encrypted peer chatting with zero signups and ephemeral conversations." />
+  <title>VeilChat — Safe Anonymous Peer Chat</title>
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23c84b31'/%3E%3Cpath d='M16 6l8 3.6v6.2c0 5-3.4 9.5-8 10.9-4.6-1.4-8-5.9-8-10.9V9.6L16 6z' fill='none' stroke='%23fff' stroke-width='2.1' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='15.5' r='2.3' fill='%23fff'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/css/app.css" />
+</head>
+<body>
+  <!-- Accessible live region for screen readers -->
+  <div id="srAnnouncer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Main App Shell -->
+  <div id="app" class="app-shell" data-view="lobby">
+    <!-- Left Sidebar / Mobile Lobby View -->
+    <aside class="sidebar" aria-label="Chat lobby and navigation">
+      <header class="sidebar-header">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2.5 20 6v5.8c0 4.8-3.3 9-8 10.4-4.7-1.4-8-5.6-8-10.4V6l8-3.5Z"/>
+              <path d="M9.5 12a2.5 2.5 0 1 0 5 0 2.5 2.5 0 0 0-5 0Z"/>
+            </svg>
+          </span>
+          <div class="brand-text">
+            <span class="brand-name">VeilChat</span>
+            <span class="online-pill" title="Live users online">
+              <span class="status-dot" id="connDot"></span>
+              <span id="onlineCount">0</span> online
+            </span>
+          </div>
+        </div>
+        <div class="header-actions">
+          <button type="button" class="icon-btn" id="btnTheme" title="Toggle theme" aria-label="Toggle light or dark theme">
+            <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></svg>
+          </button>
+          <button type="button" class="icon-btn" id="btnSettings" title="Privacy & preferences" aria-label="Open privacy and settings">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+          </button>
+          <button type="button" class="icon-btn icon-btn-danger" id="btnPanicSidebar" title="Quick Exit (double-tap Esc)" aria-label="Quick exit and wipe session">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Anonymous Identity Card -->
+      <section class="identity-card" aria-label="Your anonymous identity">
+        <div class="identity-avatar" id="myAvatar"></div>
+        <div class="identity-body">
+          <div class="identity-row">
+            <input type="text" id="aliasInput" class="alias-input" maxlength="24" aria-label="Anonymous alias" placeholder="Anonymous" autocomplete="off" spellcheck="false" />
+            <button type="button" class="icon-btn icon-btn-sm" id="btnReroll" title="Generate new anonymous identity" aria-label="Reroll alias and avatar">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+            </button>
+          </div>
+          <div class="identity-meta">
+            <select id="moodSelect" class="mini-select" aria-label="Current mood">
+              <option value="calm">Calm</option>
+              <option value="curious">Curious</option>
+              <option value="listening">Listening</option>
+              <option value="happy">Happy</option>
+              <option value="reflective">Reflective</option>
+              <option value="creative">Creative</option>
+              <option value="stressed">Stressed</option>
+              <option value="tired">Tired</option>
+            </select>
+            <span class="e2ee-hint">No signup · Ephemeral</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Navigation Tabs -->
+      <nav class="seg-tabs" role="tablist" aria-label="Chat modes">
+        <button type="button" class="seg-tab active" role="tab" aria-selected="true" data-tab="match">Match</button>
+        <button type="button" class="seg-tab" role="tab" aria-selected="false" data-tab="rooms">Rooms</button>
+        <button type="button" class="seg-tab" role="tab" aria-selected="false" data-tab="circles">Circles</button>
+      </nav>
+
+      <!-- Tab Panels -->
+      <div class="sidebar-scroll">
+        <!-- Tab 1: 1-on-1 Match -->
+        <div class="tab-panel active" id="panelMatch" role="tabpanel">
+          <div class="field-group">
+            <label class="field-label">Conversation vibe</label>
+            <div class="chip-grid" id="modeChips">
+              <button type="button" class="chip active" data-mode="any">Any</button>
+              <button type="button" class="chip" data-mode="casual">Casual</button>
+              <button type="button" class="chip" data-mode="deep">Deep Talk</button>
+              <button type="button" class="chip" data-mode="advice">Advice</button>
+              <button type="button" class="chip" data-mode="vent">Vent</button>
+              <button type="button" class="chip" data-mode="fun">Fun</button>
+              <button type="button" class="chip" data-mode="study">Study</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="field-label-row">
+              <label class="field-label" for="tagInput">Interest tags</label>
+              <span class="field-sub">Optional · up to 6</span>
+            </div>
+            <div class="tag-input-box" id="selectedTagsBox">
+              <input type="text" id="tagInput" class="tag-input" placeholder="Add a tag & press Enter" maxlength="20" autocomplete="off" />
+            </div>
+            <div class="tag-suggestions" id="tagSuggestions"></div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="langSelect">Language preference</label>
+            <select id="langSelect" class="select-field">
+              <option value="any">Any language</option>
+              <option value="en">English</option>
+              <option value="es">Español</option>
+              <option value="fr">Français</option>
+              <option value="de">Deutsch</option>
+              <option value="bn">বাংলা</option>
+              <option value="hi">हिन्दी</option>
+              <option value="ar">العربية</option>
+              <option value="ja">日本語</option>
+              <option value="pt">Português</option>
+            </select>
+          </div>
+
+          <button type="button" class="btn btn-primary btn-block btn-lg" id="btnStartMatch">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z"/></svg>
+            Start Anonymous Chat
+          </button>
+
+          <p class="privacy-footnote">
+            1-on-1 chats use client-side <strong>ECDH + AES-256</strong> encryption. Nothing is saved to disk.
+          </p>
+        </div>
+
+        <!-- Tab 2: Private Ephemeral Rooms -->
+        <div class="tab-panel" id="panelRooms" role="tabpanel">
+          <div class="panel-card">
+            <h3 class="card-title">Create private room</h3>
+            <p class="card-desc">Invite up to 8 friends with a short ephemeral code. Destroyed automatically when everyone leaves.</p>
+            <input type="text" id="createRoomName" class="text-field" placeholder="Room name (optional)" maxlength="36" autocomplete="off" />
+            <input type="password" id="createRoomPass" class="text-field" placeholder="Optional passcode" maxlength="32" autocomplete="new-password" />
+            <button type="button" class="btn btn-primary btn-block" id="btnCreateRoom">Create Room</button>
+          </div>
+
+          <div class="panel-card">
+            <h3 class="card-title">Join with code</h3>
+            <p class="card-desc">Enter the 6-character code shared with you.</p>
+            <input type="text" id="joinRoomCode" class="text-field code-field" placeholder="e.g. V7K-2M9" maxlength="7" autocomplete="off" spellcheck="false" />
+            <input type="password" id="joinRoomPass" class="text-field" placeholder="Passcode (if required)" maxlength="32" autocomplete="off" />
+            <button type="button" class="btn btn-secondary btn-block" id="btnJoinRoom">Join Room</button>
+          </div>
+        </div>
+
+        <!-- Tab 3: Safe Topic Circles -->
+        <div class="tab-panel" id="panelCircles" role="tabpanel">
+          <p class="card-desc circles-intro">Lightweight, moderated-by-rate-limit ephemeral spaces. Join immediately, leave anytime.</p>
+          <div class="circle-list" id="circleList"></div>
+        </div>
+      </div>
+
+      <footer class="sidebar-footer">
+        <button type="button" class="text-link" id="btnInsights">ML Insights</button>
+        <span class="footer-sep">·</span>
+        <button type="button" class="text-link" id="btnSafetyGuide">Safety</button>
+        <span class="footer-sep">·</span>
+        <button type="button" class="text-link" id="btnAmbient">
+          <span id="ambientLabel">Ambient: Off</span>
+        </button>
+      </footer>
+    </aside>
+
+    <!-- Main Stage (Welcome / Searching / Active Chat) -->
+    <main class="main-stage" id="mainStage" aria-label="Chat workspace">
+      <!-- State A: Welcome (Idle) -->
+      <section class="stage-view active" id="viewWelcome">
+        <div class="welcome-card">
+          <div class="welcome-badge">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+            Zero-knowledge peer chat
+          </div>
+          <h1 class="welcome-title">Talk freely.<br />Stay completely safe.</h1>
+          <p class="welcome-subtitle">
+            Meet a thoughtful stranger 1-on-1, host a private invite room, or drop into a quiet topic circle. No accounts, no history, and built-in privacy guards.
+          </p>
+
+          <div class="live-metrics">
+            <div class="metric-item">
+              <span class="metric-value" id="metricOnline">0</span>
+              <span class="metric-label">Online now</span>
+            </div>
+            <div class="metric-item">
+              <span class="metric-value" id="metricActive">0</span>
+              <span class="metric-label">In chats</span>
+            </div>
+            <div class="metric-item">
+              <span class="metric-value" id="metricMatches">0</span>
+              <span class="metric-label">Matches made</span>
+            </div>
+          </div>
+
+          <div class="feature-grid">
+            <div class="feature-tile">
+              <div class="feature-icon">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              </div>
+              <div>
+                <h4>End-to-End Encrypted</h4>
+                <p>Ephemeral ECDH P-256 keys negotiated per chat with verifiable emoji fingerprints.</p>
+              </div>
+            </div>
+            <div class="feature-tile">
+              <div class="feature-icon">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+              </div>
+              <div>
+                <h4>Burn-After-Reading</h4>
+                <p>Set auto-destruct timers, send blurred spoilers, or double-tap Esc for instant exit.</p>
+              </div>
+            </div>
+            <div class="feature-tile">
+              <div class="feature-icon">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 1 0 10 10"/><path d="M12 8v4"/><circle cx="12" cy="16" r="0.8" fill="currentColor"/></svg>
+              </div>
+              <div>
+                <h4>Smart PII Guard</h4>
+                <p>Warns you before accidentally sharing phone numbers, emails, or personal handles.</p>
+              </div>
+            </div>
+            <div class="feature-tile">
+              <div class="feature-icon">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3Z"/></svg>
+              </div>
+              <div>
+                <h4>Rich Peer Tools</h4>
+                <p>Live polls, ephemeral sketchpad, icebreaker deck, voice clips, and stripped-EXIF photos.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="welcome-actions">
+            <button type="button" class="btn btn-primary" id="btnWelcomeMatch">Find a Peer</button>
+            <button type="button" class="btn btn-secondary" id="btnWelcomeCircle">Join Quiet Lounge</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- State B: Waiting / Matching -->
+      <section class="stage-view" id="viewQueue">
+        <div class="queue-card">
+          <div class="pulse-ring" aria-hidden="true">
+            <div class="pulse-core">
+              <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>
+            </div>
+          </div>
+          <h2 class="queue-title">Finding someone compatible…</h2>
+          <p class="queue-sub" id="queueStatus">Matching by your preferences · <span id="queueTimer">0:00</span></p>
+          <div class="queue-tags" id="queueTags"></div>
+          <div class="queue-actions">
+            <button type="button" class="btn btn-secondary hidden" id="btnExpandMatch">Match with anyone</button>
+            <button type="button" class="btn btn-ghost" id="btnCancelMatch">Cancel</button>
+          </div>
+          <p class="queue-tip">Tip: You can open VeilChat in a second tab or phone browser to test peer matching right away.</p>
+        </div>
+      </section>
+
+      <!-- State C: Active Chat (1-on-1 or Room/Circle) -->
+      <section class="stage-view chat-view" id="viewChat">
+        <!-- Sticky Top Header -->
+        <header class="chat-header">
+          <div class="chat-header-left">
+            <button type="button" class="icon-btn mobile-only" id="btnBackLobby" title="Back to lobby" aria-label="Leave chat and return to lobby">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+            </button>
+            <div class="chat-peer-avatar" id="peerAvatar"></div>
+            <div class="chat-peer-meta">
+              <div class="chat-peer-name-row">
+                <h2 class="chat-peer-name" id="chatTitle">Peer</h2>
+                <span class="mood-badge hidden" id="peerMoodBadge"></span>
+              </div>
+              <div class="chat-peer-sub">
+                <button type="button" class="security-pill" id="btnSecurityInfo" title="View encryption fingerprint">
+                  <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+                  <span id="securityLabel">Encrypting…</span>
+                </button>
+                <span class="sub-sep" id="subSep">·</span>
+                <span class="chat-subtext" id="chatSubtext">Connected</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="chat-header-right">
+            <button type="button" class="icon-btn hidden" id="btnCallVoice" title="Voice call (requires peer acceptance)" aria-label="Start voice call">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92Z"/></svg>
+            </button>
+            <button type="button" class="icon-btn hidden" id="btnCallVideo" title="Video call (real camera only, requires peer acceptance)" aria-label="Start video call">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+            </button>
+            <button type="button" class="btn btn-sm btn-secondary hidden" id="btnCopyInvite" title="Copy invite link">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span class="hide-xs" id="inviteCodeLabel">Invite</span>
+            </button>
+            <button type="button" class="btn btn-sm btn-secondary" id="btnNextPeer" title="Skip to next peer">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+              <span class="hide-xs">Next</span>
+            </button>
+            <button type="button" class="icon-btn" id="btnChatMenu" title="Chat options & safety" aria-label="Open chat options">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+            </button>
+            <button type="button" class="icon-btn icon-btn-danger" id="btnPanicChat" title="Quick Exit (double-tap Esc)" aria-label="Quick exit">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <!-- Shared interests / ephemeral banner -->
+        <div class="chat-context-bar hidden" id="chatContextBar"></div>
+
+        <!-- Synchronized Breathe Together Calm Mode -->
+        <div class="breathe-bar hidden" id="breatheBar">
+          <div class="breathe-left">
+            <div class="breathe-orb" id="breatheOrb"></div>
+            <div>
+              <div class="breathe-phase" id="breathePhase">Breathe in…</div>
+              <div class="breathe-sub">Synced calm breathing · 4-4-6 rhythm</div>
+            </div>
+          </div>
+          <button type="button" class="btn btn-xs btn-ghost" id="btnStopBreathe">Stop</button>
+        </div>
+
+        <!-- Incoming Call Consent Banner -->
+        <div class="incoming-call-bar hidden" id="incomingCallBar" role="alert">
+          <div class="incoming-call-info">
+            <span class="incoming-call-pulse"></span>
+            <div>
+              <strong id="incomingCallTitle">Incoming Voice Call</strong>
+              <span>Accept to share real camera/mic · Virtual devices blocked</span>
+            </div>
+          </div>
+          <div class="incoming-call-actions">
+            <button type="button" class="btn btn-sm btn-danger" id="btnCallDecline">Decline</button>
+            <button type="button" class="btn btn-sm btn-primary" id="btnCallAccept">Accept</button>
+          </div>
+        </div>
+
+        <!-- Active / Outgoing Voice & Video Call Stage -->
+        <div class="call-stage hidden" id="callStage" data-mode="audio">
+          <audio id="remoteAudio" autoplay playsinline></audio>
+          <div class="call-video-grid hidden" id="callVideoGrid">
+            <video id="remoteVideo" class="remote-video" autoplay playsinline></video>
+            <video id="localVideo" class="local-video" autoplay playsinline muted></video>
+            <div class="call-video-overlay-label" id="callVideoStatus">Connecting…</div>
+          </div>
+          <div class="call-bar">
+            <div class="call-bar-left">
+              <span class="call-live-dot" id="callLiveDot"></span>
+              <span class="call-status-text" id="callStatusText">Calling…</span>
+              <span class="call-timer" id="callTimer">00:00</span>
+            </div>
+            <div class="call-bar-controls">
+              <button type="button" class="call-ctrl-btn" id="btnCallMute" title="Mute / unmute microphone" aria-label="Toggle microphone">🎤</button>
+              <button type="button" class="call-ctrl-btn hidden" id="btnCallCam" title="Turn camera on / off" aria-label="Toggle camera">📷</button>
+              <button type="button" class="call-ctrl-btn hidden" id="btnCallFlip" title="Switch physical camera" aria-label="Switch camera">🔄</button>
+              <button type="button" class="call-ctrl-btn hidden" id="btnCallMinimize" title="Minimize / expand video" aria-label="Toggle video size">⤢</button>
+              <button type="button" class="call-ctrl-btn call-end-btn" id="btnCallEnd" title="End call" aria-label="End call">✕</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Message Stream -->
+        <div class="messages-wrap" id="messagesWrap">
+          <div class="messages-list" id="messagesList" role="log" aria-live="polite" aria-label="Chat messages"></div>
+          <button type="button" class="scroll-bottom-btn hidden" id="btnScrollBottom" aria-label="Scroll to latest message">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            <span id="unreadBadge" class="unread-badge hidden">0</span>
+          </button>
+        </div>
+
+        <!-- Peer Left Overlay Banner -->
+        <div class="peer-ended-bar hidden" id="peerEndedBar">
+          <div class="ended-left">
+            <span id="peerEndedText">Peer left the conversation.</span>
+            <div class="feedback-pills hidden" id="feedbackPills">
+              <button type="button" class="feedback-btn" id="btnVibeGood" title="Train matcher toward this vibe">👍 Good match</button>
+              <button type="button" class="feedback-btn" id="btnVibeBad" title="Train matcher away from this vibe">👎 Skip vibe</button>
+            </div>
+          </div>
+          <div class="peer-ended-actions">
+            <button type="button" class="btn btn-sm btn-ghost" id="btnSaveEnded">Save .txt</button>
+            <button type="button" class="btn btn-sm btn-primary" id="btnFindNew">New Match</button>
+          </div>
+        </div>
+
+        <!-- Typing Indicator -->
+        <div class="typing-row" id="typingRow" aria-live="polite">
+          <span class="typing-dots hidden" id="typingDots"><i></i><i></i><i></i></span>
+          <span id="typingText"></span>
+        </div>
+
+        <!-- Smart Composer Dock -->
+        <div class="composer-dock" id="composerDock">
+          <!-- Reply / Edit banner -->
+          <div class="composer-context hidden" id="replyBar">
+            <div class="composer-context-body">
+              <span class="context-kicker" id="replyKicker">Replying to</span>
+              <span class="context-snippet" id="replySnippet"></span>
+            </div>
+            <button type="button" class="icon-btn icon-btn-sm" id="btnCancelReply" aria-label="Cancel reply">✕</button>
+          </div>
+
+          <!-- PII Leak Guard Warning -->
+          <div class="pii-warning hidden" id="piiWarning" role="alert">
+            <div class="pii-warning-text">
+              <strong>Privacy check:</strong> <span id="piiMessage">This message may contain personal info.</span>
+            </div>
+            <div class="pii-warning-actions">
+              <button type="button" class="btn btn-xs btn-ghost" id="btnPiiEdit">Edit</button>
+              <button type="button" class="btn btn-xs btn-secondary" id="btnPiiSendAnyway">Send anyway</button>
+            </div>
+          </div>
+
+          <!-- Active Message Flags (Burn timer / Spoiler) -->
+          <div class="composer-flags hidden" id="composerFlags">
+            <span class="flag-pill hidden" id="burnFlagPill">
+              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+              <span id="burnFlagText">Burn: 30s</span>
+              <button type="button" id="btnClearBurn" aria-label="Disable disappearing timer">×</button>
+            </span>
+            <span class="flag-pill hidden" id="spoilerFlagPill">
+              <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              Spoiler blur ON
+              <button type="button" id="btnClearSpoiler" aria-label="Disable spoiler blur">×</button>
+            </span>
+          </div>
+
+          <!-- Voice recording bar -->
+          <div class="voice-bar hidden" id="voiceBar">
+            <span class="rec-dot"></span>
+            <span class="rec-time" id="voiceTimer">0:00</span>
+            <span class="rec-hint">Recording ephemeral voice note…</span>
+            <button type="button" class="btn btn-xs btn-ghost" id="btnCancelVoice">Cancel</button>
+            <button type="button" class="btn btn-xs btn-primary" id="btnSendVoice">Send</button>
+          </div>
+
+          <!-- Composer Input Row -->
+          <div class="composer-row" id="composerRow">
+            <button type="button" class="icon-btn composer-tool-btn" id="btnTools" title="Tools (Icebreaker, Poll, Sketch, Photo, Burn)" aria-label="Open chat tools">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            </button>
+
+            <textarea
+              id="msgInput"
+              class="msg-input"
+              rows="1"
+              maxlength="2000"
+              placeholder="Write a message…"
+              aria-label="Message input"
+            ></textarea>
+
+            <input type="file" id="imageFileInput" accept="image/*" class="hidden" />
+
+            <button type="button" class="icon-btn composer-tool-btn" id="btnVoiceStart" title="Record voice clip" aria-label="Record ephemeral voice clip">
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+            </button>
+
+            <button type="button" class="send-btn" id="btnSend" aria-label="Send message">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Decoy / Panic Quick-Exit Screen -->
+  <div id="panicScreen" class="panic-screen hidden" aria-hidden="true">
+    <div class="panic-notes">
+      <h1>Quick Notes</h1>
+      <p class="panic-date">Updated today</p>
+      <ul>
+        <li>Pick up milk, oats, and fresh fruit</li>
+        <li>Reply to Alex about Thursday project check-in</li>
+        <li>Renew library books before Friday</li>
+        <li>Review chapter 4 summary notes</li>
+        <li>Water balcony plants</li>
+      </ul>
+      <div class="panic-footer">
+        <button type="button" class="panic-restore" id="btnPanicRestore">Return to app</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reusable Floating Tool Popover / Bottom Sheet -->
+  <div id="toolsSheet" class="popover-backdrop hidden" role="dialog" aria-modal="true" aria-label="Chat tools">
+    <div class="sheet-card tools-grid-card">
+      <div class="sheet-header">
+        <h3>Message Tools</h3>
+        <button type="button" class="icon-btn icon-btn-sm" data-close-sheet>✕</button>
+      </div>
+      <div class="tools-grid">
+        <button type="button" class="tool-tile" data-tool="icebreaker">
+          <span class="tool-icon">✨</span>
+          <span>Icebreaker</span>
+        </button>
+        <button type="button" class="tool-tile" data-tool="poll">
+          <span class="tool-icon">📊</span>
+          <span>Live Poll</span>
+        </button>
+        <button type="button" class="tool-tile" data-tool="sketch">
+          <span class="tool-icon">🎨</span>
+          <span>Sketchpad</span>
+        </button>
+        <button type="button" class="tool-tile" data-tool="photo">
+          <span class="tool-icon">🖼️</span>
+          <span>Safe Photo</span>
+        </button>
+        <button type="button" class="tool-tile" data-tool="spoiler">
+          <span class="tool-icon">👁️</span>
+          <span>Spoiler Blur</span>
+        </button>
+        <button type="button" class="tool-tile" data-tool="burn">
+          <span class="tool-icon">⏳</span>
+          <span>Burn Timer</span>
+        </button>
+        <button type="button" class="tool-tile" data-tool="ttt">
+          <span class="tool-icon">⭕</span>
+          <span>Tic-Tac-Toe</span>
+        </button>
+        <button type="button" class="tool-tile" data-tool="breathe">
+          <span class="tool-icon">🫧</span>
+          <span>Breathe Sync</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Chat Options / Menu Sheet -->
+  <div id="menuSheet" class="popover-backdrop hidden" role="dialog" aria-modal="true" aria-label="Chat options">
+    <div class="sheet-card">
+      <div class="sheet-header">
+        <h3>Chat Options</h3>
+        <button type="button" class="icon-btn icon-btn-sm" data-close-sheet>✕</button>
+      </div>
+      <div class="menu-list">
+        <div id="roomMembersSection" class="hidden">
+          <div class="menu-section-label">In this room (<span id="roomMemberCount">0</span>)</div>
+          <div class="members-chips" id="roomMembersList"></div>
+          <div class="menu-divider"></div>
+        </div>
+        <button type="button" class="menu-item" id="menuSecurity">
+          <span>🔒 Verify encryption & connection</span>
+        </button>
+        <button type="button" class="menu-item" id="menuExport">
+          <span>💾 Save local transcript (.txt)</span>
+        </button>
+        <button type="button" class="menu-item" id="menuAmbient">
+          <span>🎧 Toggle calm ambient audio</span>
+        </button>
+        <button type="button" class="menu-item hidden" id="menuBlock">
+          <span>🚫 Block peer & leave</span>
+        </button>
+        <button type="button" class="menu-item menu-item-danger hidden" id="menuReport">
+          <span>⚠️ Report unsafe behavior</span>
+        </button>
+        <div class="menu-divider"></div>
+        <button type="button" class="menu-item menu-item-danger" id="menuLeave">
+          <span>Leave conversation</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Security / Fingerprint Modal -->
+  <div id="securityModal" class="popover-backdrop hidden" role="dialog" aria-modal="true" aria-label="Encryption details">
+    <div class="sheet-card">
+      <div class="sheet-header">
+        <h3>Connection Security</h3>
+        <button type="button" class="icon-btn icon-btn-sm" data-close-sheet>✕</button>
+      </div>
+      <div class="security-body" id="securityBody"></div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="popover-backdrop hidden" role="dialog" aria-modal="true" aria-label="Privacy and preferences">
+    <div class="sheet-card">
+      <div class="sheet-header">
+        <h3>Privacy & Preferences</h3>
+        <button type="button" class="icon-btn icon-btn-sm" data-close-sheet>✕</button>
+      </div>
+      <div class="settings-list">
+        <label class="toggle-row">
+          <div>
+            <strong>Safe Mode filter</strong>
+            <span>Blur flagged profanity & suspicious links until tapped.</span>
+          </div>
+          <input type="checkbox" id="optSafeMode" checked />
+        </label>
+        <label class="toggle-row">
+          <div>
+            <strong>PII leak guard</strong>
+            <span>Warn before sending phone numbers, emails, or handles.</span>
+          </div>
+          <input type="checkbox" id="optPiiGuard" checked />
+        </label>
+        <label class="toggle-row">
+          <div>
+            <strong>Blur incoming photos</strong>
+            <span>Keep shared images blurred until you tap to view.</span>
+          </div>
+          <input type="checkbox" id="optBlurPhotos" checked />
+        </label>
+        <label class="toggle-row">
+          <div>
+            <strong>Send read receipts</strong>
+            <span>Let 1-on-1 peers know when you read their message.</span>
+          </div>
+          <input type="checkbox" id="optReadReceipts" checked />
+        </label>
+        <label class="toggle-row">
+          <div>
+            <strong>Direct P2P upgrade (WebRTC)</strong>
+            <span>Try peer-to-peer DataChannel after encrypted match.</span>
+          </div>
+          <input type="checkbox" id="optWebRTC" checked />
+        </label>
+        <label class="toggle-row">
+          <div>
+            <strong>Soft notification chimes</strong>
+            <span>Play a subtle tone on match and incoming message.</span>
+          </div>
+          <input type="checkbox" id="optSound" checked />
+        </label>
+        <label class="toggle-row">
+          <div>
+            <strong>Auto-expand match queue</strong>
+            <span>Expand interest tags automatically after 10 seconds.</span>
+          </div>
+          <input type="checkbox" id="optAutoExpand" checked />
+        </label>
+        <div class="setting-row-static">
+          <div>
+            <strong>Ambient soundscape</strong>
+            <span>Zero-file Web Audio background calm.</span>
+          </div>
+          <select id="optAmbient" class="mini-select">
+            <option value="off">Off</option>
+            <option value="rain">Soft Rain</option>
+            <option value="brown">Warm Drone</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Icebreaker Modal -->
+  <div id="icebreakerModal" class="popover-backdrop hidden" role="dialog" aria-modal="true" aria-label="Icebreaker prompts">
+    <div class="sheet-card">
+      <div class="sheet-header">
+        <h3>Icebreaker Deck</h3>
+        <button type="button" class="icon-btn icon-btn-sm" data-close-sheet>✕</button>
+      </div>
+      <div class="chip-grid" id="icebreakerCats">
+        <button type="button" class="chip active" data-cat="deep">Deep</button>
+        <button type="button" class="chip" data-cat="fun">Fun</button>
+        <button type="button" class="chip" data-cat="wyr">Would You Rather</button>
+        <button type="button" class="chip" data-cat="reflective">Reflective</button>
+        <button type="button" class="chip" data-cat="creative">Creative</button>
+      </div>
+      <div class="icebreaker-preview" id="icebreakerPreview"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="btnShuffleIce">Shuffle</button>
+        <button type="button" class="btn btn-primary" id="btnSendIce">Send Prompt</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Poll Modal -->
+  <div id="pollModal" class="popover-backdrop hidden" role="dialog" aria-modal="true" aria-label="Create poll">
+    <div class="sheet-card">
+      <div class="sheet-header">
+        <h3>Quick Anonymous Poll</h3>
+        <button type="button" class="icon-btn icon-btn-sm" data-close-sheet>✕</button>
+      </div>
+      <input type="text" id="pollQuestion" class="text-field" placeholder="Ask a question…" maxlength="160" />
+      <div class="poll-inputs">
+        <input type="text" class="text-field poll-opt" placeholder="Option 1" maxlength="80" />
+        <input type="text" class="text-field poll-opt" placeholder="Option 2" maxlength="80" />
+        <input type="text" class="text-field poll-opt" placeholder="Option 3 (optional)" maxlength="80" />
+        <input type="text" class="text-field poll-opt" placeholder="Option 4 (optional)" maxlength="80" />
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" data-close-sheet>Cancel</button>
+        <button type="button" class="btn btn-primary" id="btnSendPoll">Post Poll</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sketchpad Modal -->
+  <div id="sketchModal" class="popover-backdrop hidden" role="dialog" aria-modal="true" aria-label="Ephemeral sketchpad">
+    <div class="sheet-card sketch-card">
+      <div class="sheet-header">
+        <h3>Quick Sketchpad</h3>
+        <button type="button" class="icon-btn icon-btn-sm" data-close-sheet>✕</button>
+      </div>
+      <div class="sketch-canvas-wrap">
+        <canvas id="sketchCanvas" width="600" height="360"></canvas>
+      </div>
+      <div class="sketch-toolbar">
+        <div class="color-swatches" id="sketchColors">
+          <button type="button" class="swatch active" data-color="#111827" style="background:#111827" aria-label="Charcoal"></button>
+          <button type="button" class="swatch" data-color="#0f766e" style="background:#0f766e" aria-label="Teal"></button>
+          <button type="button" class="swatch" data-color="#4f46e5" style="background:#4f46e5" aria-label="Indigo"></button>
+          <button type="button" class="swatch" data-color="#e11d48" style="background:#e11d48" aria-label="Rose"></button>
+          <button type="button" class="swatch" data-color="#d97706" style="background:#d97706" aria-label="Amber"></button>
+          <button type="button" class="swatch" data-color="#ffffff" style="background:#ffffff;border:1px solid #cbd5e1" aria-label="Eraser"></button>
+        </div>
+        <div class="sketch-controls">
+          <input type="range" id="sketchSize" min="2" max="18" value="4" aria-label="Brush size" />
+          <button type="button" class="btn btn-xs btn-ghost" id="btnSketchUndo">Undo</button>
+          <button type="button" class="btn btn-xs btn-ghost" id="btnSketchClear">Clear</button>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" data-close-sheet>Cancel</button>
+        <button type="button" class="btn btn-primary" id="btnSketchSend">Send Drawing</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Burn Timer Picker Modal -->
+  <div id="burnModal" class="popover-backdrop hidden" role="dialog" aria-modal="true" aria-label="Disappearing message timer">
+    <div class="sheet-card">
+      <div class="sheet-header">
+        <h3>Disappearing Timer</h3>
+        <button type="button" class="icon-btn icon-btn-sm" data-close-sheet>✕</button>
+      </div>
+      <p class="card-desc">Messages sent while active auto-delete on both sides after the timer expires.</p>
+      <div class="chip-grid" id="burnChips">
+        <button type="button" class="chip active" data-burn="0">Off</button>
+        <button type="button" class="chip" data-burn="10">10 sec</button>
+        <button type="button" class="chip" data-burn="30">30 sec</button>
+        <button type="button" class="chip" data-burn="120">2 min</button>
+        <button type="button" class="chip" data-burn="300">5 min</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Report Modal -->
+  <div id="reportModal" class="popover-backdrop hidden" role="dialog" aria-modal="true" aria-label="Report unsafe behavior">
+    <div class="sheet-card">
+      <div class="sheet-header">
+        <h3>Report & Block Peer</h3>
+        <button type="button" class="icon-btn icon-btn-sm" data-close-sheet>✕</button>
+      </div>
+      <p class="card-desc">Reporting immediately blocks this peer and ends the chat.</p>
+      <select id="reportReason" class="select-field">
+        <option value="harassment">Harassment or hate speech</option>
+        <option value="spam">Spam or flooding</option>
+        <option value="unsafe_content">Unsafe or explicit content</option>
+        <option value="scam_phishing">Scam or phishing link</option>
+        <option value="underage_concern">Underage safety concern</option>
+        <option value="other">Other concern</option>
+      </select>
+      <label class="toggle-row report-consent">
+        <div>
+          <strong>Include last 5 messages (opt-in)</strong>
+          <span>Chats are E2EE. Only attach snippets if you consent.</span>
+        </div>
+        <input type="checkbox" id="reportIncludeContext" />
+      </label>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" data-close-sheet>Cancel</button>
+        <button type="button" class="btn btn-danger" id="btnSubmitReport">Submit Report</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Local ML Chat Insights Modal -->
+  <div id="insightsModal" class="popover-backdrop hidden" role="dialog" aria-modal="true" aria-label="Local ML Chat Insights">
+    <div class="sheet-card insights-card">
+      <div class="sheet-header">
+        <h3>Local ML Chat Insights</h3>
+        <button type="button" class="icon-btn icon-btn-sm" data-close-sheet>✕</button>
+      </div>
+      <div id="insightsBody" class="insights-body"></div>
+      <div class="modal-actions insights-footer">
+        <button type="button" class="btn btn-xs btn-ghost" id="btnResetMl">Reset Model</button>
+        <button type="button" class="btn btn-sm btn-primary" data-close-sheet>Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Safety Center Modal -->
+  <div id="safetyModal" class="popover-backdrop hidden" role="dialog" aria-modal="true" aria-label="Safety Center">
+    <div class="sheet-card">
+      <div class="sheet-header">
+        <h3>Safety Center</h3>
+        <button type="button" class="icon-btn icon-btn-sm" data-close-sheet>✕</button>
+      </div>
+      <div class="safety-guide">
+        <div class="safety-point">
+          <strong>Protect your identity</strong>
+          <p>Never share your full name, school, address, phone number, passwords, or social media handles with strangers.</p>
+        </div>
+        <div class="safety-point">
+          <strong>Quick Exit shortcut</strong>
+          <p>Tap the exit icon in the top bar or press <code>Esc</code> twice quickly to wipe your session and switch to a plain Notes screen.</p>
+        </div>
+        <div class="safety-point">
+          <strong>Zero server message history</strong>
+          <p>1-on-1 chats are encrypted inside your browser and relayed ephemerally. Private rooms vanish when empty.</p>
+        </div>
+        <div class="safety-point">
+          <strong>Leave anytime</strong>
+          <p>If a conversation ever feels uncomfortable, tap <strong>Next</strong>, block, or report immediately — no explanation needed.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Image Lightbox -->
+  <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true" aria-label="Image preview">
+    <button type="button" class="lightbox-close" id="btnLightboxClose" aria-label="Close preview">✕</button>
+    <img id="lightboxImg" src="" alt="Expanded shared media" />
+  </div>
+
+  <!-- Floating Reaction Picker -->
+  <div id="reactionPicker" class="reaction-picker hidden" role="menu">
+    <button type="button" data-emoji="👍">👍</button>
+    <button type="button" data-emoji="❤️">❤️</button>
+    <button type="button" data-emoji="😂">😂</button>
+    <button type="button" data-emoji="😮">😮</button>
+    <button type="button" data-emoji="🙌">🙌</button>
+    <button type="button" data-emoji="😢">😢</button>
+  </div>
+
+  <!-- Toast Stack -->
+  <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

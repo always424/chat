@@ -1,0 +1,16 @@
+{
+  "name": "veilchat",
+  "version": "1.0.0",
+  "description": "Safe, anonymous, end-to-end encrypted peer chatting web app with zero external dependencies.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test tests/server.test.js tests/matcher.test.js tests/call.test.mjs",
+    "loadtest": "node scripts/loadtest.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "license": "MIT"
+}
